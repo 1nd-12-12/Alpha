@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080710">
+<title>ALPHA — Unknown Dimension</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#080710;
+ --white:#f5efff;
+ --muted:#9690a9;
+ --blue:#75dcff;
+ --pink:#ff65cf;
+ --violet:#a58aff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ background:var(--bg);
+ color:var(--white);
+ font-family:'Space Grotesk',sans-serif;
+ overflow:hidden;
+ width:100%;
+ height:100dvh;
+}
+#scene{
+ position:fixed;inset:0;z-index:0;
+}
+canvas{display:block}
+body:after{
+ content:"";position:fixed;inset:0;z-index:1;
+ pointer-events:none;
+ background:
+ radial-gradient(ellipse at 50% 48%,transparent 15%,#08071040 70%,#080710 110%),
+ linear-gradient(180deg,#08071030,transparent 35%,#08071070);
+}
+.noise{
+ position:fixed;inset:0;z-index:2;
+ pointer-events:none;opacity:.07;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+.top{
+ position:absolute;z-index:5;top:0;left:0;width:100%;
+ display:flex;justify-content:space-between;align-items:center;
+ padding:25px 7%;
+}
+.brand{
+ font-family:Orbitron,sans-serif;
+ font-size:16px;font-weight:800;letter-spacing:5px;
+}
+.brand span{
+ background:linear-gradient(90deg,var(--blue),var(--pink));
+ color:transparent;background-clip:text;
+}
+.live{
+ color:#b5adc9;font-size:9px;letter-spacing:2px;
+ display:flex;align-items:center;gap:8px;
+}
+.live i{
+ width:6px;height:6px;border-radius:50%;
+ background:#7cffcf;box-shadow:0 0 12px #7cffcf;
+}
+.hero{
+ position:absolute;z-index:4;
+ top:50%;left:50%;transform:translate(-50%,-50%);
+ width:100%;text-align:center;
+ pointer-events:none;
+}
+.eyebrow{
+ font-size:9px;letter-spacing:5px;color:#aaa2c5;
+ margin-bottom:13px;
+}
+.hero h1{
+ font-family:Orbitron,sans-serif;
+ font-size:clamp(42px,10vw,85px);
+ font-weight:600;letter-spacing:10px;
+ background:linear-gradient(110deg,#fff 5%,#b9edff 35%,#bd91ff 65%,#ff94df);
+ color:transparent;background-clip:text;
+ filter:drop-shadow(0 0 25px #a07bff55);
+}
+.hero .sub{
+ font-size:9px;letter-spacing:5px;
+ color:#a49abf;margin-top:12px;
+}
+.object-hint{
+ margin-top:260px;
+ font-size:9px;letter-spacing:3px;color:#b5aacb;
+ animation:breathe 2s infinite;
+}
+@keyframes breathe{
+ 50%{opacity:.3;transform:translateY(-5px)}
+}
+.bottom{
+ position:absolute;z-index:5;bottom:28px;
+ width:100%;display:flex;justify-content:center;
+ gap:10px;padding:0 15px;
+}
+.btn{
+ border:1px solid #ffffff30;
+ background:#ffffff0b;color:#f7f1ff;
+ backdrop-filter:blur(15px);
+ padding:14px 22px;border-radius:50px;
+ font-family:inherit;font-size:10px;
+ letter-spacing:2px;cursor:pointer;
+ transition:.3s;
+}
+.btn:hover{
+ border-color:var(--pink);
+ box-shadow:0 0 25px #a45dff44;
+ transform:translateY(-3px);
+}
+.btn.main{
+ background:linear-gradient(110deg,#5e70c9,#9956c5,#d55eae);
+ border:0;box-shadow:0 5px 35px #9955c955;
+}
+.corner{
+ position:absolute;z-index:5;bottom:12px;
+ font-size:8px;letter-spacing:2px;color:#716c86;
+}
+.left{left:7%}.right{right:7%}
+.portal{
+ position:absolute;z-index:5;
+ top:50%;transform:translateY(-50%);
+ border:1px solid #ffffff25;
+ background:#ffffff09;backdrop-filter:blur(10px);
+ width:44px;height:44px;border-radius:50%;
+ color:white;font-size:16px;cursor:pointer;
+ transition:.3s;
+}
+.portal:hover{background:#ffffff22;box-shadow:0 0 25px #bd72ff}
+.p-left{left:6%}.p-right{right:6%}
+
+/* OVERLAY */
+.overlay{
+ position:fixed;inset:0;z-index:20;
+ background:#070611eF;
+ backdrop-filter:blur(25px);
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;
+ opacity:0;visibility:hidden;transition:.4s;
+}
+.overlay.show{opacity:1;visibility:visible}
+.panel{
+ width:min(400px,100%);
+ padding:35px 25px;
+ border:1px solid #bd9aff55;
+ border-radius:25px;
+ background:linear-gradient(145deg,#201b34,#100e1c);
+ text-align:center;
+ box-shadow:0 0 70px #a16aff25;
+ transform:scale(.85) translateY(20px);
+ transition:.4s;
+ position:relative;
+}
+.overlay.show .panel{transform:scale(1) translateY(0)}
+.close{
+ position:absolute;right:17px;top:12px;
+ border:0;background:none;color:#aaa;
+ font-size:25px;cursor:pointer;
+}
+.art{
+ font-size:54px;margin:8px 0 20px;
+ filter:drop-shadow(0 0 20px #b68aff);
+}
+.panel h2{
+ font-family:Orbitron,sans-serif;
+ font-size:19px;letter-spacing:2px;
+ background:linear-gradient(90deg,var(--blue),var(--pink));
+ color:transparent;background-clip:text;
+ margin-bottom:15px;
+}
+.panel p{
+ font-size:13px;color:#c4bbd9;line-height:1.8;
+ min-height:45px;
+}
+.panel .btn{margin-top:22px}
+
+/* EXPLORE */
+.explore{
+ position:fixed;inset:0;z-index:15;
+ background:#090714f5;backdrop-filter:blur(25px);
+ padding:85px 20px 25px;
+ overflow-y:auto;
+ opacity:0;visibility:hidden;transition:.4s;
+}
+.explore.show{opacity:1;visibility:visible}
+.explore h2{
+ text-align:center;font-family:Orbitron;
+ font-size:19px;letter-spacing:3px;margin-bottom:30px;
+}
+.grid{
+ max-width:460px;margin:auto;
+ display:grid;grid-template-columns:1fr 1fr;gap:13px;
+}
+.tile{
+ min-height:135px;border:1px solid #ffffff23;
+ border-radius:20px;background:linear-gradient(145deg,#211b36,#12101d);
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:12px;
+ cursor:pointer;transition:.3s;
+}
+.tile:hover{
+ border-color:var(--blue);
+ transform:translateY(-4px);
+ box-shadow:0 0 25px #7959c955;
+}
+.tile b{font-size:30px;font-weight:400}
+.tile span{font-size:9px;letter-spacing:2px;color:#c8badf}
+.explore-close{
+ position:absolute;top:25px;right:22px;
+ background:#ffffff10;border:1px solid #ffffff30;
+ color:white;padding:10px 15px;border-radius:20px;
+ cursor:pointer;
+}
+
+/* GIFT */
+.gift-wrap{
+ font-size:70px;cursor:pointer;
+ display:inline-block;
+ animation:gift 2s infinite ease-in-out;
+ filter:drop-shadow(0 0 20px #d48bff);
+}
+@keyframes gift{
+ 0%,100%{transform:translateY(0) rotate(-5deg)}
+ 50%{transform:translateY(-12px) rotate(5deg)}
+}
+.spark{
+ position:fixed;pointer-events:none;z-index:30;
+ font-size:16px;
+ animation:rise 1.5s forwards;
+}
+@keyframes rise{
+ to{transform:translate(var(--x),-130px) scale(0);opacity:0}
+}
+@media(max-width:600px){
+ .top{padding:22px 6%}
+ .brand{font-size:14px}
+ .hero h1{letter-spacing:6px}
+ .hero .sub{letter-spacing:3px}
+ .object-hint{margin-top:250px}
+ .bottom{bottom:45px}
+ .btn{padding:13px 15px;font-size:9px}
+ .corner{bottom:14px;font-size:7px}
+ .portal{width:38px;height:38px}
+}
+</style>
+</head>
+
+<body>
+<div id="scene"></div>
+<div class="noise"></div>
+
+<header class="top">
+ <div class="brand"><span>ALPHA.</span></div>
+ <div class="live"><i></i> DIMENSION ONLINE</div>
+</header>
+
+<button class="portal p-left" onclick="portal(-1)">‹</button>
+<button class="portal p-right" onclick="portal(1)">›</button>
+
+<section class="hero">
+ <div class="eyebrow">WELCOME TO THE UNKNOWN</div>
+ <h1>ALPHA</h1>
+ <div class="sub">NOTHING IS ORDINARY HERE</div>
+ <div class="object-hint">✧ TOUCH THE CHROME ✧</div>
+</section>
+
+<div class="bottom">
+ <button class="btn" onclick="openExplore()">EXPLORE</button>
+ <button class="btn main" onclick="openGift()">OPEN MYSTERY ✦</button>
+</div>
+<div class="corner left">A / 001</div>
+<div class="corner right">INFINITE DIMENSION</div>
+
+<!-- POPUP -->
+<div class="overlay" id="overlay">
+ <div class="panel">
+  <button class="close" onclick="closeOverlay()">×</button>
+  <div class="art" id="art">💜</div>
+  <h2 id="title">SECRET UNLOCKED</h2>
+  <p id="message">Welcome to another dimension.</p>
+  <button class="btn main" onclick="randomReveal()">ANOTHER SECRET ↗</button>
+ </div>
+</div>
+
+<!-- EXPLORE -->
+<div class="explore" id="explore">
+ <button class="explore-close" onclick="closeExplore()">CLOSE ×</button>
+ <h2>CHOOSE YOUR PORTAL</h2>
+ <div class="grid">
+  <div class="tile" onclick="reveal(0)"><b>💎</b><span>CHROME SECRET</span></div>
+  <div class="tile" onclick="reveal(1)"><b>🌌</b><span>INFINITY</span></div>
+  <div class="tile" onclick="reveal(2)"><b>🎁</b><span>MYSTERY BOX</span></div>
+  <div class="tile" onclick="reveal(3)"><b>💌</b><span>SECRET LETTER</span></div>
+  <div class="tile" onclick="reveal(4)"><b>🦋</b><span>MAGIC</span></div>
+  <div class="tile" onclick="reveal(5)"><b>🔮</b><span>FINAL PORTAL</span></div>
+  <div class="tile" onclick="reveal(6)"><b>❤️</b><span>HEART CODE</span></div>
+  <div class="tile" onclick="reveal(7)"><b>✨</b><span>HIDDEN WORLD</span></div>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import {RoomEnvironment} from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
+
+const holder=document.getElementById('scene');
+
+let scene,camera,renderer,blob,ringGroup;
+let mouse=new THREE.Vector2();
+let raycaster=new THREE.Raycaster();
+let clock=new THREE.Clock();
+let basePositions;
+let material;
+let colorMode=0;
+let pulse=0;
+let dragging=false;
+let previousX=0,previousY=0;
+
+try{
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x080710);
+
+ camera=new THREE.PerspectiveCamera(
+  45,innerWidth/innerHeight,.1,100
+ );
+ camera.position.set(0,0,7);
+
+ renderer=new THREE.WebGLRenderer({
+  antialias:true,alpha:true
+ });
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;
+ renderer.toneMappingExposure=1.2;
+ holder.appendChild(renderer.domElement);
+
+ const pmrem=new THREE.PMREMGenerator(renderer);
+ const env=new RoomEnvironment();
+ scene.environment=pmrem.fromScene(env).texture;
+ env.dispose();
+ pmrem.dispose();
+
+ scene.add(new THREE.AmbientLight(0xffffff,1.2));
+
+ const lights=[
+  [0x67dcff,4,3,4,50],
+  [0xff5dcc,-4,2,3,45],
+  [0x8e64ff,0,-4,3,45],
+  [0xffffff,0,4,-3,35]
+ ];
+ lights.forEach(([c,x,y,z,p])=>{
+  const l=new THREE.PointLight(c,p,30);
+  l.position.set(x,y,z);
+  scene.add(l);
+ });
+
+ // Liquid chrome sculpture
+ const geo=new THREE.IcosahedronGeometry(1.38,6);
+ basePositions=geo.attributes.position.array.slice();
+
+ material=new THREE.MeshPhysicalMaterial({
+  color:0xe6e8ff,
+  metalness:1,
+  roughness:.045,
+  clearcoat:1,
+  clearcoatRoughness:.03,
+  envMapIntensity:2.2
+ });
+
+ blob=new THREE.Mesh(geo,material);
+ scene.add(blob);
+
+ // Chrome orbit
+ ringGroup=new THREE.Group();
+ scene.add(ringGroup);
+
+ for(let i=0;i<3;i++){
+  const ring=new THREE.Mesh(
+   new THREE.TorusGeometry(2.05+i*.16,.012,12,180),
+   new THREE.MeshBasicMaterial({
+    color:[0x70dfff,0xd18aff,0xff65ce][i],
+    transparent:true,opacity:.8
+   })
+  );
+  ring.rotation.x=Math.PI/2+i*.65;
+  ring.rotation.y=i*.8;
+  ringGroup.add(ring);
+ }
+
+ // Particle universe
+ const count=1800;
+ const positions=new Float32Array(count*3);
+ for(let i=0;i<count;i++){
+  const r=3+Math.random()*8;
+  const theta=Math.random()*Math.PI*2;
+  const phi=Math.acos(2*Math.random()-1);
+  positions[i*3]=r*Math.sin(phi)*Math.cos(theta);
+  positions[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
+  positions[i*3+2]=r*Math.cos(phi);
+ }
+
+ const pgeo=new THREE.BufferGeometry();
+ pgeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+ const stars=new THREE.Points(
+  pgeo,
+  new THREE.PointsMaterial({
+   color:0xc7b6ff,size:.025,
+   transparent:true,opacity:.8
+  })
+ );
+ scene.add(stars);
+
+ // Tiny floating satellites
+ const satellites=[];
+ for(let i=0;i<7;i++){
+  const s=new THREE.Mesh(
+   new THREE.IcosahedronGeometry(.055,1),
+   new THREE.MeshPhysicalMaterial({
+    color:0xffffff,metalness:1,roughness:.08
+   })
+  );
+  scene.add(s);
+  satellites.push(s);
+ }
+
+ let rotationX=0,rotationY=0;
+
+ function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+
+  const pos=geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const x=basePositions[i*3];
+   const y=basePositions[i*3+1];
+   const z=basePositions[i*3+2];
+
+   const wave=
+    1+
+    .075*Math.sin(x*3+t*1.5)*Math.cos(y*3+t)+
+    .045*Math.sin(z*4-t*1.2);
+
+   const scale=wave+pulse;
+   pos.array[i*3]=x*scale;
+   pos.array[i*3+1]=y*scale;
+   pos.array[i*3+2]=z*scale;
+  }
+  pos.needsUpdate=true;
+  geo.computeVertexNormals();
+
+  pulse*=.93;
+
+  blob.rotation.y+=.003;
+  blob.rotation.x+=(mouse.y*.18-blob.rotation.x)*.015;
+  blob.rotation.y+=(mouse.x*.25-blob.rotation.y)*.015;
+
+  ringGroup.rotation.y=t*.12;
+  ringGroup.rotation.z=t*.06;
+  stars.rotation.y=t*.012;
+
+  satellites.forEach((s,i)=>{
+   const a=t*.45+i*Math.PI*2/satellites.length;
+   s.position.set(
+    Math.cos(a)*(2.5+i*.08),
+    Math.sin(a*1.4)*.7,
+    Math.sin(a)*(2.5+i*.08)
+   );
+  });
+
+  renderer.render(scene,camera);
+ }
+
+ animate();
+
+ function resize(){
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ }
+ addEventListener('resize',resize);
+
+ function updateMouse(e){
+  mouse.x=(e.clientX/innerWidth)*2-1;
+  mouse.y=-(e.clientY/innerHeight)*2+1;
+ }
+
+ renderer.domElement.addEventListener('pointermove',updateMouse);
+
+ renderer.domElement.addEventListener('pointerdown',e=>{
+  dragging=true;
+  previousX=e.clientX;
+  previousY=e.clientY;
+  pulse=.12;
+ });
+
+ renderer.domElement.addEventListener('pointerup',e=>{
+  if(!dragging)return;
+  const dist=Math.hypot(e.clientX-previousX,e.clientY-previousY);
+  dragging=false;
+  if(dist<12){
+   raycaster.setFromCamera(mouse,camera);
+   if(raycaster.intersectObject(blob).length){
+    pulse=.3;
+    window.openSecret();
+   }
+  }
+ });
+
+}catch(e){
+ console.error('3D engine error:',e);
+ holder.innerHTML='<div style="position:absolute;inset:0;background:radial-gradient(circle,#29204a,#080710 70%)"></div>';
+}
+</script>
+
+<script>
+const secrets=[
+ ['💎','CHROME SOUL','Rare things never need to shine loudly.'],
+ ['🌌','INFINITY','Some universes have no ending.'],
+ ['🎁','UNEXPECTED','The best surprise is the one you never saw coming.'],
+ ['💌','A SECRET LETTER','If this universe had a favourite person, it would keep them close.'],
+ ['🦋','MAGIC','A little magic can change an entire world.'],
+ ['🔮','FINAL PORTAL','You have discovered a dimension few people find.'],
+ ['❤️','HEART CODE','01001000 01000101 01000001 01010010 01010100'],
+ ['✨','HIDDEN WORLD','You are not at the end. You are just beginning.']
+];
+
+let current=0;
+let unlocked=new Set();
+
+function show(title,emoji,message){
+ document.getElementById('title').textContent=title;
+ document.getElementById('art').textContent=emoji;
+ document.getElementById('message').textContent=message;
+ document.getElementById('overlay').classList.add('show');
+}
+
+function reveal(index){
+ current=index;
+ unlocked.add(index);
+ document.getElementById('explore').classList.remove('show');
+ const item=secrets[index];
+ show(item[1],item[0],item[2]);
+ sparkles();
+}
+
+function openExplore(){
+ document.getElementById('explore').classList.add('show');
+}
+
+function closeExplore(){
+ document.getElementById('explore').classList.remove('show');
+}
+
+function closeOverlay(){
+ document.getElementById('overlay').classList.remove('show');
+}
+
+function randomReveal(){
+ let next;
+ do{
+  next=Math.floor(Math.random()*secrets.length);
+ }while(next===current && secrets.length>1);
+ reveal(next);
+}
+
+function openGift(){
+ show('MYSTERY CAPSULE','🎁','A little surprise is waiting...');
+ setTimeout(()=>{
+  if(document.getElementById('overlay').classList.contains('show')){
+   document.getElementById('art').innerHTML=
+    '<div class="gift-wrap" onclick="giftOpen()">🎁</div>';
+   document.getElementById('message').textContent=
+    'Tap the gift to unlock it.';
+  }
+ },300);
+}
+
+function giftOpen(){
+ const lines=[
+  'SURPRISE UNLOCKED ✨',
+  'A universe made of little beautiful moments.',
+  'The mystery was the magic all along.',
+  'You found the rarest thing in this dimension.'
+ ];
+ const text=lines[Math.floor(Math.random()*lines.length)];
+ show('GIFT OPENED','💝',text);
+ sparkles();
+}
+
+function openSecret(){
+ const item=secrets[Math.floor(Math.random()*secrets.length)];
+ show(item[1],item[0],item[2]);
+ sparkles();
+}
+
+function portal(direction){
+ const index=(current+direction+secrets.length)%secrets.length;
+ reveal(index);
+}
+
+function sparkles(){
+ for(let i=0;i<18;i++){
+  const el=document.createElement('div');
+  el.className='spark';
+  el.textContent=['✦','✧','✨','♡'][Math.floor(Math.random()*4)];
+  el.style.left=(35+Math.random()*30)+'%';
+  el.style.top=(45+Math.random()*20)+'%';
+  el.style.setProperty('--x',(Math.random()-.5)*260+'px');
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1600);
+ }
+}
+
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  closeOverlay();
+  closeExplore();
+ }
+});
+
+// Secret sequence: ALPHA
+let sequence='';
+document.addEventListener('keydown',e=>{
+ sequence=(sequence+e.key.toLowerCase()).slice(-5);
+ if(sequence==='alpha'){
+  show('YOU FOUND IT','🖤','The hidden dimension has recognised you.');
+  sparkles();
+ }
+});
+</script>
+</body>
+</html>
